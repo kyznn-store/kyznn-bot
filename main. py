@@ -1,0 +1,24 @@
+import os
+import telebot
+from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
+
+TOKEN = os.getenv("BOT_TOKEN")
+bot = telebot.TeleBot(TOKEN)
+
+@bot.message_handler(commands=['start'])
+def start(message):
+    markup = InlineKeyboardMarkup()
+    markup.add(InlineKeyboardButton("💰 Daftar Harga", callback_data="harga"))
+    markup.add(InlineKeyboardButton("🛒 Cara Order", callback_data="order"))
+    markup.add(InlineKeyboardButton("📞 Hubungi Admin", url="https://t.me/kyznn_store"))
+    bot.send_message(message.chat.id, "Halo! Selamat datang di KYZNN STORE\n\nMau beli apa hari ini?", reply_markup=markup)
+
+@bot.callback_query_handler(func=lambda call: True)
+def callback(call):
+    if call.data == "harga":
+        bot.send_message(call.message.chat.id, "DAFTAR HARGA KYZNN STORE\n\n- Panel Pterodactyl: 5k / 1GB\n- VPS: Tanya Admin\n- Nokos: 5k")
+    elif call.data == "order":
+        bot.send_message(call.message.chat.id, "CARA ORDER\n\n1. Pilih produk\n2. Chat admin @kyznn_store\n3. Transfer / QRIS\n4. Produk langsung diproses")
+
+print("Bot jalan...")
+bot.infinity_polling()
